@@ -1,0 +1,23 @@
+# systemd user unit template, rendered by `morpheus service install` to ~/.config/systemd/user/morpheus.service.
+# -I keeps python from importing the package from WorkingDirectory. KillMode=process: jobs run in their own process
+# groups and survive a worker restart (the worker adopts them again).
+[Unit]
+Description=Morpheus job worker
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=__HOME__
+Environment="MORPHEUS_HOME=__HOME__"
+Environment="PATH=__PATH__"
+Environment="PYTHONUNBUFFERED=1"
+ExecStart=__HOME__/current/.venv/bin/python -I -u -m morpheus run
+Restart=always
+RestartSec=10
+KillMode=process
+TimeoutStopSec=60
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,541 @@
+{
+  "version": 1,
+  "checks": {
+    "cookie_other": {
+      "item_key": "web.session.cookie_misconfiguration", "severity": "info", "marks_pass": true, "active": false,
+      "title": "Cookie without Secure on HTTPS", "pass_title": "Other cookies Secure",
+      "method": "Set-Cookie headers of HTTPS responses, cookies that are not session-like",
+      "pass": "every such cookie has Secure",
+      "fail": "a cookie set over HTTPS lacks Secure",
+      "recommendation": "Set the Secure attribute on every cookie of an HTTPS site."
+    },
+    "xss_dom": {
+      "item_key": "web.client.xss_dom", "severity": "medium", "marks_pass": false, "active": false,
+      "title": "DOM-based cross-site scripting", "pass_title": "No URL-to-HTML flow in scripts",
+      "method": "static analysis of inline scripts and event handlers; same-origin external scripts are confirmed by real execution in headless Chromium (dom_xss), not reported from static analysis alone",
+      "pass": "no location/referrer/window.name value reaches document.write, innerHTML, eval or a jQuery HTML sink",
+      "fail": "a URL-controlled value flows into an HTML or code sink",
+      "recommendation": "Do not write URL-controlled values as HTML; use textContent or encode for the context."
+    },
+    "csti": {
+      "item_key": "web.client.csti", "severity": "medium", "marks_pass": false, "active": true,
+      "title": "Client-side template injection", "pass_title": "No template expressions reflected",
+      "method": "parameters probed with a marker containing {{...}} on pages with ng-app",
+      "pass": "the expression is not reflected raw inside an AngularJS application",
+      "fail": "{{...}} is reflected unencoded in the HTML of an AngularJS application",
+      "recommendation": "Do not reflect user input inside AngularJS templates; use ng-non-bindable or encode { and }."
+    },
+    "sql_injection": {
+      "item_key": "web.injection.sql_injection", "severity": "high", "marks_pass": false, "active": true,
+      "title": "SQL injection", "pass_title": "No SQL errors on quote probes",
+      "method": "each parameter with its value, value' and value'' (no payloads beyond quotes)",
+      "pass": "a single quote causes no database error or server error",
+      "fail": "value' gives a database error, or a 5xx that value'' heals",
+      "recommendation": "Use parameterized queries for all database access."
+    },
+    "ssti": {
+      "item_key": "web.injection.ssti", "severity": "high", "marks_pass": false, "active": true,
+      "title": "Server-side template injection", "pass_title": "No template expression evaluated",
+      "method": "each parameter with an arithmetic expression in common template wrappers ({{ }}, ${ }, #{ }, <%= %>, @( ))",
+      "pass": "the expression is not evaluated",
+      "fail": "the product of the arithmetic expression appears in the response, so the server evaluated the template",
+      "recommendation": "Do not render user input as a template; use a sandboxed engine and pass input as data, not template source."
+    },
+    "path_traversal": {
+      "item_key": "web.injection.path_traversal", "severity": "high", "marks_pass": false, "active": true,
+      "title": "Path traversal", "pass_title": "No local file read through traversal",
+      "method": "file-like parameters with ../ and ..%2f sequences targeting /etc/passwd and windows/win.ini",
+      "pass": "no local file content is returned",
+      "fail": "the response contains /etc/passwd or win.ini content",
+      "recommendation": "Resolve and validate paths against an allow-list; never build file paths from user input."
+    },
+    "file_inclusion": {
+      "item_key": "web.injection.file_inclusion", "severity": "high", "marks_pass": false, "active": true,
+      "title": "File inclusion", "pass_title": "No local file read through inclusion",
+      "method": "file-like parameters set to an absolute path or file:// URL targeting /etc/passwd and windows/win.ini",
+      "pass": "no local file content is returned",
+      "fail": "the response contains /etc/passwd or win.ini content",
+      "recommendation": "Resolve and validate paths against an allow-list; never build file paths from user input."
+    },
+    "xpath_injection": {
+      "item_key": "web.injection.xpath_injection", "severity": "high", "marks_pass": false, "active": true,
+      "title": "XPath injection", "pass_title": "No XPath errors on quote probes",
+      "method": "the single-quote probe response is checked for XPath engine errors",
+      "pass": "a single quote causes no XPath error",
+      "fail": "a single quote triggers an XPath query error absent from the baseline",
+      "recommendation": "Use parameterized XPath queries or escape input for the XPath context."
+    },
+    "ldap_injection": {
+      "item_key": "web.injection.ldap_injection", "severity": "high", "marks_pass": false, "active": true,
+      "title": "LDAP injection", "pass_title": "No LDAP errors on quote probes",
+      "method": "the single-quote probe response is checked for LDAP engine errors",
+      "pass": "a single quote causes no LDAP error",
+      "fail": "a single quote triggers an LDAP query error absent from the baseline",
+      "recommendation": "Escape input for the LDAP filter context and validate against an allow-list."
+    },
+    "xxe": {
+      "item_key": "web.injection.xxe", "severity": "high", "marks_pass": false, "active": true,
+      "title": "XML external entity processing", "pass_title": "No inline DTD entity expansion",
+      "method": "XML endpoints of forms whose scripts build XML: the field value moved into an internal entity, and an undefined entity as control",
+      "pass": "the internal entity is not expanded",
+      "fail": "the response with the entity equals the normal response while an undefined entity fails",
+      "recommendation": "Disable DTDs and external entity resolution in the XML parser."
+    },
+    "prototype_pollution": {
+      "item_key": "web.client.prototype_pollution_client", "severity": "medium", "marks_pass": false, "active": false,
+      "title": "Client-side prototype pollution", "pass_title": "No URL-fed nested query parser",
+      "method": "static analysis: query parsers building nested objects (a[b]=c) without __proto__ filtering, called with location",
+      "pass": "no such parser fed from the URL",
+      "fail": "a nested query parser without __proto__ filtering parses the URL",
+      "recommendation": "Block __proto__, constructor and prototype keys in query parsers or use Object.create(null)."
+    },
+    "vulnerable_js": {
+      "item_key": "web.components.vulnerable_js_libraries", "severity": "low", "marks_pass": false, "active": false,
+      "title": "Vulnerable JavaScript library", "pass_title": "Identified libraries current",
+      "method": "each loaded script matched against the bundled Retire.js database by URL, filename and content regexes; version checked against the database vulnerability ranges, with a small built-in heuristic as fallback",
+      "pass": "every identified library is outside all known vulnerability ranges",
+      "fail": "a loaded library version falls in a known vulnerability range (CVE or advisory), or the heuristic finds an end-of-life or outdated library",
+      "recommendation": "Update client-side libraries and remove end-of-life frameworks such as AngularJS."
+    },
+    "url_override": {
+      "item_key": "web.access.header_spoofing_bypass", "severity": "medium", "marks_pass": false, "active": true,
+      "title": "Request URL override", "pass_title": "URL override headers ignored",
+      "method": "GET with X-Original-URL and X-Rewrite-URL pointing to a missing path",
+      "pass": "the headers do not change the response",
+      "fail": "the response matches the missing path, so a front-end access rule can be bypassed",
+      "recommendation": "Strip X-Original-URL and X-Rewrite-URL at the edge and disable their support in the application."
+    },
+    "hsts": {
+      "item_key": "web.tls.hsts", "severity": "low", "marks_pass": true, "active": false,
+      "title": "Missing or insufficient HSTS", "pass_title": "HSTS configured",
+      "method": "GET on the HTTPS page and on http:// of the same host",
+      "pass": "Strict-Transport-Security with max-age >= 31536000 and http:// redirects to https://",
+      "fail": "header missing, max-age below one year, or http:// not redirected to https://",
+      "recommendation": "Send Strict-Transport-Security: max-age=31536000; includeSubDomains on every HTTPS response and redirect HTTP to HTTPS."
+    },
+    "https_redirect": {
+      "item_key": "web.tls.unencrypted_transport", "severity": "medium", "marks_pass": false, "active": false,
+      "title": "Content served over unencrypted HTTP", "pass_title": "HTTP redirects to HTTPS",
+      "method": "GET http:// of the host without following redirects",
+      "pass": "http:// answers with a redirect to https:// on the same host, or port 80 refuses the connection",
+      "fail": "http:// answers 2xx with content",
+      "recommendation": "Redirect all HTTP requests to HTTPS and serve no content over plain HTTP."
+    },
+    "csp_missing": {
+      "item_key": "web.browser.csp_missing", "severity": "low", "marks_pass": true, "active": false,
+      "title": "Missing Content Security Policy", "pass_title": "Content Security Policy present",
+      "method": "GET on HTML pages",
+      "pass": "an enforced Content-Security-Policy header is present",
+      "fail": "no Content-Security-Policy header (Report-Only does not count)",
+      "recommendation": "Define a restrictive Content-Security-Policy header."
+    },
+    "csp_weak": {
+      "item_key": "web.browser.csp_weak", "severity": "low", "marks_pass": true, "active": false,
+      "title": "Weak Content Security Policy", "pass_title": "Content Security Policy restricts scripts",
+      "method": "parse the Content-Security-Policy header",
+      "pass": "script sources without unsafe-inline (unless nonce/hash), unsafe-eval, wildcards or http:/https:/data: schemes, and object-src restricted",
+      "fail": "any of those weaknesses; not applicable without a CSP",
+      "recommendation": "Remove unsafe-inline and unsafe-eval, use nonces or hashes, avoid wildcard and scheme sources, set object-src 'none'."
+    },
+    "clickjacking": {
+      "item_key": "web.browser.clickjacking", "severity": "low", "marks_pass": true, "active": false,
+      "title": "Missing clickjacking protection", "pass_title": "Framing restricted",
+      "method": "GET on HTML pages",
+      "pass": "X-Frame-Options DENY/SAMEORIGIN or CSP frame-ancestors without wildcard",
+      "fail": "neither header restricts framing",
+      "recommendation": "Send Content-Security-Policy: frame-ancestors 'self' (or 'none') and X-Frame-Options: DENY or SAMEORIGIN."
+    },
+    "content_sniffing": {
+      "item_key": "web.browser.content_sniffing", "severity": "low", "marks_pass": true, "active": false,
+      "title": "Missing X-Content-Type-Options", "pass_title": "X-Content-Type-Options: nosniff",
+      "method": "GET on the page",
+      "pass": "X-Content-Type-Options: nosniff",
+      "fail": "header missing or another value",
+      "recommendation": "Send X-Content-Type-Options: nosniff on all responses."
+    },
+    "referrer_policy": {
+      "item_key": "web.browser.referrer_policy", "severity": "low", "marks_pass": true, "active": false,
+      "title": "Missing or insecure Referrer-Policy", "pass_title": "Referrer-Policy set",
+      "method": "GET on HTML pages (header or meta referrer)",
+      "pass": "a policy other than unsafe-url, no-referrer-when-downgrade or origin-when-cross-origin with full URLs",
+      "fail": "no policy, or unsafe-url / no-referrer-when-downgrade",
+      "recommendation": "Send Referrer-Policy: strict-origin-when-cross-origin (or stricter)."
+    },
+    "permissions_policy": {
+      "item_key": "web.browser.permissions_policy", "severity": "info", "marks_pass": true, "active": false,
+      "title": "Missing Permissions-Policy", "pass_title": "Permissions-Policy set",
+      "method": "GET on HTML pages",
+      "pass": "Permissions-Policy (or Feature-Policy) header present",
+      "fail": "header missing",
+      "recommendation": "Send a Permissions-Policy header that disables unused browser features."
+    },
+    "cross_origin_isolation": {
+      "item_key": "web.browser.cross_origin_isolation", "severity": "info", "marks_pass": true, "active": false,
+      "title": "Missing cross-origin isolation headers", "pass_title": "COOP and CORP set",
+      "method": "GET on HTML pages",
+      "pass": "Cross-Origin-Opener-Policy same-origin(-allow-popups) and Cross-Origin-Resource-Policy same-origin or same-site",
+      "fail": "COOP missing or unsafe-none, or CORP missing or cross-origin",
+      "recommendation": "Send Cross-Origin-Opener-Policy: same-origin and Cross-Origin-Resource-Policy: same-origin."
+    },
+    "content_type": {
+      "item_key": "web.browser.content_type", "severity": "info", "marks_pass": true, "active": false,
+      "title": "Missing Content-Type header", "pass_title": "Content-Type set",
+      "method": "GET on pages with a body",
+      "pass": "every response with a body has a Content-Type",
+      "fail": "a response with a body lacks Content-Type",
+      "recommendation": "Send a correct Content-Type header on every response with a body."
+    },
+    "charset": {
+      "item_key": "web.browser.charset", "severity": "info", "marks_pass": true, "active": false,
+      "title": "Missing character set", "pass_title": "Character set specified",
+      "method": "GET on HTML pages",
+      "pass": "charset in Content-Type or a meta charset in the document head",
+      "fail": "neither is present",
+      "recommendation": "Specify the character set, e.g. Content-Type: text/html; charset=utf-8."
+    },
+    "cookie_secure": {
+      "item_key": "web.session.cookie_secure", "severity": "low", "marks_pass": true, "active": false,
+      "title": "Session cookie without Secure", "pass_title": "Session cookies Secure",
+      "method": "Set-Cookie headers of all responses",
+      "pass": "every session-like cookie set over HTTPS has Secure",
+      "fail": "a session-like cookie without Secure; not applicable without session-like cookies",
+      "recommendation": "Set the Secure attribute on session cookies."
+    },
+    "cookie_httponly": {
+      "item_key": "web.session.cookie_httponly", "severity": "low", "marks_pass": true, "active": false,
+      "title": "Session cookie without HttpOnly", "pass_title": "Session cookies HttpOnly",
+      "method": "Set-Cookie headers of all responses",
+      "pass": "every session-like cookie has HttpOnly",
+      "fail": "a session-like cookie without HttpOnly",
+      "recommendation": "Set the HttpOnly attribute on session cookies."
+    },
+    "cookie_samesite": {
+      "item_key": "web.session.cookie_samesite", "severity": "low", "marks_pass": true, "active": false,
+      "title": "Session cookie without restrictive SameSite", "pass_title": "Session cookies SameSite",
+      "method": "Set-Cookie headers of all responses",
+      "pass": "every session-like cookie has SameSite=Lax or Strict",
+      "fail": "SameSite missing or None",
+      "recommendation": "Set SameSite=Lax (or Strict) on session cookies."
+    },
+    "cookie_prefix": {
+      "item_key": "web.session.cookie_prefix", "severity": "info", "marks_pass": true, "active": false,
+      "title": "Session cookie without __Host- or __Secure- prefix", "pass_title": "Session cookies prefixed",
+      "method": "Set-Cookie headers of all responses",
+      "pass": "every session-like cookie starts with __Host- or __Secure-",
+      "fail": "a session-like cookie without prefix",
+      "recommendation": "Name session cookies with the __Host- prefix (Secure, Path=/, no Domain)."
+    },
+    "cookie_domain": {
+      "item_key": "web.session.cookie_domain", "severity": "low", "marks_pass": true, "active": false,
+      "title": "Session cookie with broad Domain", "pass_title": "Session cookies host-only",
+      "method": "Set-Cookie headers of all responses",
+      "pass": "no session-like cookie sets a Domain broader than the host",
+      "fail": "Domain attribute covers a parent domain",
+      "recommendation": "Omit the Domain attribute so session cookies stay host-only."
+    },
+    "version_disclosure": {
+      "item_key": "web.recon.version_disclosure", "severity": "low", "marks_pass": true, "active": false,
+      "title": "Technology or version disclosure", "pass_title": "No version disclosure",
+      "method": "Server, X-Powered-By, X-AspNet(Mvc)-Version, X-Generator headers and the 404 page",
+      "pass": "no header or error page names a version or framework",
+      "fail": "X-Powered-By/X-AspNet* present, or Server/X-Generator/404 page contains a version number",
+      "recommendation": "Remove version numbers from Server headers and error pages; drop X-Powered-By and X-AspNet headers."
+    },
+    "http_methods": {
+      "item_key": "web.deployment.http_methods", "severity": "low", "marks_pass": true, "active": true,
+      "title": "Dangerous HTTP methods allowed", "pass_title": "No dangerous HTTP methods advertised",
+      "method": "OPTIONS on the page (Allow / Public headers)",
+      "pass": "no PUT, DELETE, CONNECT or WebDAV methods advertised",
+      "fail": "OPTIONS 2xx advertises PUT, DELETE, CONNECT, PROPFIND, PROPPATCH, MKCOL, COPY, MOVE, LOCK or UNLOCK",
+      "recommendation": "Allow only the methods the application needs (usually GET, POST, HEAD)."
+    },
+    "trace_method": {
+      "item_key": "web.deployment.trace_method", "severity": "low", "marks_pass": true, "active": true,
+      "title": "HTTP TRACE enabled", "pass_title": "TRACE disabled",
+      "method": "TRACE with a marker header",
+      "pass": "TRACE refused or the marker is not echoed",
+      "fail": "2xx response echoing the request with the marker header",
+      "recommendation": "Disable TRACE and TRACK on the web server and proxies."
+    },
+    "cors": {
+      "item_key": "web.browser.cors", "severity": "medium", "marks_pass": true, "active": true,
+      "title": "Insecure CORS policy", "pass_title": "CORS does not trust arbitrary origins",
+      "method": "GET with Origin: https://<random>.example and Origin: null",
+      "pass": "Access-Control-Allow-Origin neither reflects the foreign origin nor allows null",
+      "fail": "foreign origin or null reflected (high with Access-Control-Allow-Credentials: true)",
+      "recommendation": "Allow only an explicit list of trusted origins and never reflect the Origin header or allow null."
+    },
+    "graphql_introspection": {
+      "item_key": "api.graphql.introspection", "severity": "medium", "marks_pass": true, "active": true,
+      "title": "GraphQL introspection enabled", "pass_title": "GraphQL introspection disabled",
+      "method": "POST a __schema introspection query to discovered GraphQL endpoints",
+      "pass": "the endpoint does not return its schema",
+      "fail": "the endpoint returns its schema in response to an introspection query",
+      "recommendation": "Disable introspection in production GraphQL servers."
+    },
+    "graphql_csrf": {
+      "item_key": "api.graphql.csrf", "severity": "medium", "marks_pass": true, "active": true,
+      "title": "GraphQL queries over GET", "pass_title": "GraphQL rejects queries over GET",
+      "method": "GET a query in the query string of a discovered GraphQL endpoint",
+      "pass": "the endpoint does not execute queries sent over GET",
+      "fail": "the endpoint executes a query passed in a GET request",
+      "recommendation": "Accept GraphQL operations only as JSON POST bodies, never from GET query strings."
+    },
+    "graphql_ide": {
+      "item_key": "api.graphql.ide_exposed", "severity": "low", "marks_pass": true, "active": true,
+      "title": "GraphQL IDE exposed", "pass_title": "No GraphQL IDE served",
+      "method": "GET a discovered GraphQL endpoint with Accept: text/html",
+      "pass": "no GraphiQL or Playground interface is served",
+      "fail": "a GraphQL web IDE (GraphiQL or Playground) is served at the endpoint",
+      "recommendation": "Do not serve GraphiQL, Playground or an Apollo Sandbox in production."
+    },
+    "jwt_none": {
+      "item_key": "web.federation.jwt_none_algorithm", "severity": "critical", "marks_pass": false, "active": false,
+      "title": "JWT served with the none algorithm", "pass_title": "No unsigned JWT served",
+      "method": "JSON Web Tokens from Set-Cookie, response headers and bodies, decoded without verification",
+      "pass": "no served token declares alg none",
+      "fail": "a token served by the application declares alg none, so it carries no signature",
+      "recommendation": "Reject tokens with the none algorithm and pin an explicit allowlist of expected algorithms in token validation."
+    },
+    "jwt_weak_secret": {
+      "item_key": "web.federation.jwt_weak_secret", "severity": "high", "marks_pass": false, "active": false,
+      "title": "JWT signed with a weak secret", "pass_title": "No JWT signed with a known weak secret",
+      "method": "HMAC-signed tokens verified offline against a small bundled wordlist of common and framework-default secrets",
+      "pass": "no served token verifies against the wordlist",
+      "fail": "a token's HMAC signature verifies with a secret from the wordlist, so tokens can be forged",
+      "recommendation": "Replace the signing secret with a random value of at least 256 bits, invalidate old tokens, and keep secrets out of source."
+    },
+    "jwt_sensitive": {
+      "item_key": "web.federation.token_sensitive_data", "severity": "low", "marks_pass": false, "active": false,
+      "title": "Sensitive data in a client-readable JWT", "pass_title": "No sensitive claims in served JWTs",
+      "method": "decoded JWT payloads checked for sensitive claim names, embedded credentials, emails, private addresses or keys",
+      "pass": "no served token carries sensitive claims",
+      "fail": "a client-readable token carries sensitive claims; JWTs are encoded, not encrypted",
+      "recommendation": "Limit token claims to what the recipient needs; never place secrets or personal data in client-readable tokens."
+    },
+    "osv_cve": {
+      "item_key": "web.components.missing_updates", "severity": "medium", "marks_pass": false, "active": false,
+      "title": "Known advisories for a detected component", "pass_title": "No OSV advisories for detected components",
+      "method": "default on: Retire.js-detected libraries with an exact version and npm name queried against api.osv.dev in one batch, excluding advisories the offline database already reports and distro rebuild advisories",
+      "pass": "OSV reports no advisory beyond the offline database for any queried component",
+      "fail": "OSV reports an advisory for a detected library and exact version that the offline database does not cover",
+      "recommendation": "Confirm the component versions, then apply vendor security updates for the reported advisories."
+    },
+    "directory_listing": {
+      "item_key": "web.deployment.directory_listing", "severity": "low", "marks_pass": true, "active": false,
+      "title": "Directory listing enabled", "pass_title": "No directory listing",
+      "method": "GET on directories of linked resources and common directories",
+      "pass": "no tested directory returns an index page",
+      "fail": "a directory returns an autoindex page",
+      "recommendation": "Disable directory listing (autoindex off / Options -Indexes)."
+    },
+    "vcs_exposure": {
+      "item_key": "web.deployment.vcs_exposure", "severity": "high", "marks_pass": true, "active": false,
+      "title": "Exposed version control metadata", "pass_title": "No version control metadata exposed",
+      "method": "GET /.git/HEAD, /.git/config, /.svn/entries, /.svn/wc.db, /.hg/hgrc; content verified",
+      "pass": "none returns verified repository content",
+      "fail": "a repository file is served",
+      "recommendation": "Block access to VCS directories and remove them from the web root."
+    },
+    "config_exposure": {
+      "item_key": "web.deployment.config_exposure", "severity": "high", "marks_pass": true, "active": false,
+      "title": "Exposed configuration file", "pass_title": "No environment or configuration files exposed",
+      "method": "GET .env variants and common configuration files; content verified",
+      "pass": "none returns verified configuration content",
+      "fail": "a configuration file with variables or secrets is served",
+      "recommendation": "Remove configuration files from the web root and rotate exposed secrets."
+    },
+    "backup_files": {
+      "item_key": "web.deployment.backup_files", "severity": "high", "marks_pass": false, "active": false,
+      "title": "Exposed backup file", "pass_title": "No common backup files",
+      "method": "GET common archive, dump and editor backup names; content verified",
+      "pass": "none returns a verified archive, dump or source backup",
+      "fail": "a backup file is served",
+      "recommendation": "Store backups outside the web root."
+    },
+    "debug_functionality": {
+      "item_key": "web.deployment.debug_functionality", "severity": "medium", "marks_pass": false, "active": false,
+      "title": "Debug functionality exposed", "pass_title": "No common debug pages",
+      "method": "GET phpinfo and common profiler paths; content verified",
+      "pass": "none returns verified debug output",
+      "fail": "phpinfo() or a debug interface is served",
+      "recommendation": "Remove debug pages and disable debug mode in production."
+    },
+    "management_endpoints": {
+      "item_key": "web.deployment.management_endpoints", "severity": "medium", "marks_pass": false, "active": false,
+      "title": "Management endpoint exposed", "pass_title": "No common management endpoints",
+      "method": "GET server-status, server-info, actuator, jolokia; content verified",
+      "pass": "none returns verified status or management output",
+      "fail": "a status or management endpoint is served",
+      "recommendation": "Restrict management and status endpoints to internal networks."
+    },
+    "extraneous_files": {
+      "item_key": "web.deployment.extraneous_files", "severity": "low", "marks_pass": false, "active": false,
+      "title": "Unnecessary file in the web root", "pass_title": "No .DS_Store",
+      "method": "GET /.DS_Store; content verified",
+      "pass": "not served",
+      "fail": "a .DS_Store file is served",
+      "recommendation": "Remove .DS_Store and other development files from the web root."
+    },
+    "log_exposure": {
+      "item_key": "web.errors.log_exposure", "severity": "medium", "marks_pass": false, "active": false,
+      "title": "Log file exposed", "pass_title": "No common log files",
+      "method": "GET common log file names; content verified",
+      "pass": "none returns verified log lines",
+      "fail": "a log file is served",
+      "recommendation": "Move log files outside the web root."
+    },
+    "security_txt": {
+      "item_key": "web.deployment.security_txt", "severity": "info", "marks_pass": true, "active": false,
+      "title": "Missing or invalid security.txt", "pass_title": "security.txt published",
+      "method": "GET /.well-known/security.txt over HTTPS",
+      "pass": "text file with Contact and an Expires date in the future",
+      "fail": "missing, no Contact, no or past Expires",
+      "recommendation": "Publish /.well-known/security.txt with Contact and Expires (RFC 9116)."
+    },
+    "robots_sitemap": {
+      "item_key": "web.recon.robots_sitemap", "severity": "info", "marks_pass": true, "active": false,
+      "title": "Sensitive paths in robots.txt", "pass_title": "robots.txt without sensitive paths",
+      "method": "GET /robots.txt and /sitemap.xml",
+      "pass": "no listed path matches administrative, backup, internal or test locations (also when absent)",
+      "fail": "robots.txt or the sitemap lists such paths",
+      "recommendation": "Do not rely on robots.txt to hide locations; protect them with access control."
+    },
+    "source_maps": {
+      "item_key": "web.recon.source_maps", "severity": "low", "marks_pass": true, "active": false,
+      "title": "JavaScript source maps exposed", "pass_title": "No source maps exposed",
+      "method": "GET same-origin scripts of the pages, their sourceMappingURL or <script>.map",
+      "pass": "no source map with mappings is served",
+      "fail": "a source map is served",
+      "recommendation": "Do not deploy source maps to production or restrict access to them."
+    },
+    "verbose_errors": {
+      "item_key": "web.errors.verbose_errors", "severity": "low", "marks_pass": false, "active": true,
+      "title": "Verbose error message", "pass_title": "No stack traces on error pages",
+      "method": "GET a random path, a random .php path and an array parameter",
+      "pass": "no stack trace, exception or database error signature",
+      "fail": "a stack trace or framework error page is returned",
+      "recommendation": "Show generic error pages and log details server-side."
+    },
+    "mixed_content": {
+      "item_key": "web.tls.mixed_content", "severity": "low", "marks_pass": true, "active": false,
+      "title": "Mixed content on HTTPS page", "pass_title": "No mixed content",
+      "method": "parse HTTPS HTML pages for http:// scripts, styles, frames, media and form actions",
+      "pass": "no http:// subresource or form action",
+      "fail": "at least one http:// subresource or form action",
+      "recommendation": "Load all resources over HTTPS."
+    },
+    "subresource_integrity": {
+      "item_key": "web.components.subresource_integrity", "severity": "low", "marks_pass": true, "active": false,
+      "title": "External resources without Subresource Integrity", "pass_title": "External resources use SRI",
+      "method": "parse HTML pages for cross-origin scripts and stylesheets",
+      "pass": "every cross-origin script and stylesheet has an integrity attribute (or there are none)",
+      "fail": "a cross-origin script or stylesheet without integrity",
+      "recommendation": "Add integrity and crossorigin attributes to scripts and stylesheets from other origins."
+    },
+    "cache_sensitive": {
+      "item_key": "web.data.cache_sensitive", "severity": "low", "marks_pass": false, "active": false,
+      "title": "Cacheable sensitive page", "pass_title": "Login and account pages not cacheable",
+      "method": "Cache-Control of pages with a password field or a login/account path",
+      "pass": "Cache-Control contains no-store (or private with no-cache)",
+      "fail": "such a page is cacheable",
+      "recommendation": "Send Cache-Control: no-store on pages with sensitive or session-bound content."
+    },
+    "credential_transport": {
+      "item_key": "web.authn.credential_transport", "severity": "high", "marks_pass": true, "active": false,
+      "title": "Credentials submitted insecurely", "pass_title": "Login form posts over HTTPS",
+      "method": "parse forms with a password field",
+      "pass": "page and form action are HTTPS and the form uses POST",
+      "fail": "the page or action is HTTP, or the form uses GET",
+      "recommendation": "Serve login forms over HTTPS and submit credentials with POST to an HTTPS action."
+    },
+    "open_redirect": {
+      "item_key": "web.client.open_redirect", "severity": "medium", "marks_pass": false, "active": true,
+      "title": "Open redirect", "pass_title": "No redirect to a foreign host",
+      "method": "GET with common redirect parameters set to https://<random>.example/",
+      "pass": "no Location to the foreign host",
+      "fail": "Location points to the foreign host",
+      "recommendation": "Redirect only to relative paths or an allow-list of destinations."
+    },
+    "host_header": {
+      "item_key": "web.request.host_header", "severity": "medium", "marks_pass": false, "active": true,
+      "title": "Host header injection", "pass_title": "Forwarded host not reflected",
+      "method": "GET with X-Forwarded-Host and with a foreign Host header (cache-busted)",
+      "pass": "the foreign host is not reflected in Location or the body",
+      "fail": "the foreign host is reflected",
+      "recommendation": "Build absolute URLs from a configured host name and ignore X-Forwarded-Host from clients."
+    },
+    "header_injection": {
+      "item_key": "web.injection.header_injection", "severity": "medium", "marks_pass": false, "active": true,
+      "title": "HTTP header injection (CRLF)", "pass_title": "No CRLF injection",
+      "method": "GET with an encoded CRLF and a marker header in the path and in a parameter",
+      "pass": "the marker header does not appear in the response",
+      "fail": "the marker header is set by the response",
+      "recommendation": "Reject or encode CR and LF characters in values used in response headers."
+    },
+    "reflected_input": {
+      "item_key": "web.client.xss_reflected", "severity": "medium", "marks_pass": false, "active": true,
+      "title": "Unencoded reflection of input", "pass_title": "Input encoded on reflection",
+      "method": "GET with a harmless marker plus \" ' < > in common and form parameters",
+      "pass": "the marker is absent or encoded",
+      "fail": "the marker with < > \" ' is reflected unencoded in an HTML response",
+      "recommendation": "Encode output for its context and validate input."
+    },
+    "client_side_secrets": {
+      "item_key": "web.recon.client_side_secrets", "severity": "high", "marks_pass": false, "active": false,
+      "title": "Secret in client-side code", "pass_title": "No known secret formats",
+      "method": "search fetched HTML and same-origin scripts for private keys and known token formats",
+      "pass": "no match",
+      "fail": "a private key or a known secret token format is present",
+      "recommendation": "Remove secrets from client-side code and rotate them."
+    },
+    "internal_disclosure": {
+      "item_key": "web.recon.internal_disclosure", "severity": "low", "marks_pass": false, "active": false,
+      "title": "Internal address disclosed", "pass_title": "No internal addresses in headers",
+      "method": "search response headers for private IP addresses",
+      "pass": "no private address",
+      "fail": "a header contains an RFC 1918 or loopback address",
+      "recommendation": "Strip internal addresses from response headers."
+    },
+    "ssrf": {
+      "item_key": "web.request.ssrf", "severity": "high", "marks_pass": false, "active": false,
+      "title": "Server-side request forgery", "pass_title": "No out-of-band server-side request",
+      "method": "opt-in (oob): SSRF-prone parameters and forwarding headers set to a unique interactsh host, correlated to a real DNS/HTTP callback",
+      "pass": "no callback",
+      "fail": "the server makes a request to the attacker-controlled host",
+      "recommendation": "Validate and allow-list outbound request targets; block internal address ranges and unexpected schemes."
+    },
+    "os_command": {
+      "item_key": "web.injection.command_injection", "severity": "critical", "marks_pass": false, "active": false,
+      "title": "OS command injection", "pass_title": "No out-of-band command execution",
+      "method": "opt-in (oob): shell metacharacter break-outs running nslookup/curl against a unique interactsh host, correlated to a real callback",
+      "pass": "no callback",
+      "fail": "a parameter triggers an out-of-band interaction through shell metacharacters",
+      "recommendation": "Never pass user input to a shell; use parameterized APIs and strict allow-lists."
+    },
+    "xss_stored": {
+      "item_key": "web.client.xss_stored", "severity": "info", "marks_pass": true, "active": false,
+      "title": "Stored cross-site scripting", "pass_title": "Blind XSS payloads planted",
+      "method": "opt-in (blind_xss + ezxss_domain): ezXSS payloads with a per-point correlation token planted into parameters, form fields and stored-XSS-prone headers; execution is confirmed in the ezXSS dashboard, not here",
+      "pass": "payloads planted; match hits in ezXSS by the correlation tokens",
+      "fail": "n/a (planting only; this check never fails)",
+      "recommendation": "Encode output for its context and apply a strict Content-Security-Policy."
+    },
+    "broken_access": {
+      "item_key": "web.access.missing_authorization", "severity": "medium", "marks_pass": false, "active": true,
+      "title": "Missing or insufficient authorization", "pass_title": "Authorization enforced on protected resources",
+      "method": "authenticated only: resources that serve content specific to the logged-in user (identity marker present) are re-requested with no session",
+      "pass": "n/a (reported only on a confirmed leak)",
+      "fail": "a resource carrying the logged-in user's identity marker returns the same content without a session, so server-side authorization is missing",
+      "recommendation": "Enforce authorization server-side on every request from the authenticated user with deny by default, in a shared component rather than per endpoint."
+    },
+    "idor": {
+      "item_key": "web.access.idor", "severity": "medium", "marks_pass": false, "active": true,
+      "title": "Insecure direct object reference (IDOR)", "pass_title": "Object-level authorization enforced",
+      "method": "authenticated only: numeric object ids in authenticated responses are changed to a neighbouring id with the session, with a far control id proving the endpoint addresses distinct records",
+      "pass": "n/a (reported only on a confirmed ownership differential)",
+      "fail": "a neighbouring object id returns another owner's object to the logged-in user, so object-level authorization is not enforced",
+      "recommendation": "Check on every request that the authenticated user is authorized for the requested object, centrally in the data access layer; random identifiers are an additional measure, not the only protection."
+    }
+  }
+}

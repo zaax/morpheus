@@ -1,0 +1,339 @@
+{
+ "edge_asn": {
+  "cloudflare": [
+   "CLOUDFLARENET",
+   "CLOUDFLARESPECTRUM"
+  ],
+  "akamai": [
+   "AKAMAI"
+  ],
+  "fastly": [
+   "FASTLY"
+  ],
+  "imperva": [
+   "INCAPSULA",
+   "IMPERVA"
+  ],
+  "sucuri": [
+   "SUCURI"
+  ],
+  "dosarrest": [
+   "DOSARREST"
+  ],
+  "stackpath": [
+   "STACKPATH",
+   "HIGHWINDS"
+  ],
+  "ddos-guard": [
+   "DDOS-GUARD"
+  ],
+  "myra": [
+   "MYRA"
+  ],
+  "link11": [
+   "LINK11"
+  ],
+  "qrator": [
+   "QRATOR"
+  ],
+  "edgio": [
+   "EDGECAST",
+   "LLNW",
+   "EDGIO"
+  ],
+  "gcore": [
+   "GCORE"
+  ],
+  "cdn77": [
+   "CDN77",
+   "DATACAMP"
+  ],
+  "bunny": [
+   "BUNNYWAY"
+  ],
+  "azure front door": []
+ },
+ "edge_cname": {
+  "cloudflare": [
+   ".cdn.cloudflare.net",
+   ".cloudflare.net"
+  ],
+  "akamai": [
+   ".akamaiedge.net",
+   ".akamai.net",
+   ".edgekey.net",
+   ".edgesuite.net",
+   ".akamaized.net",
+   ".akamaihd.net",
+   ".akadns.net"
+  ],
+  "fastly": [
+   ".fastly.net",
+   ".fastlylb.net"
+  ],
+  "cloudfront": [
+   ".cloudfront.net"
+  ],
+  "imperva": [
+   ".incapdns.net",
+   ".impervadns.net"
+  ],
+  "sucuri": [
+   ".sucuri.net",
+   ".sucuridns.com"
+  ],
+  "azure front door": [
+   ".azurefd.net",
+   ".azureedge.net",
+   ".afd.azureedge.net"
+  ],
+  "stackpath": [
+   ".stackpathdns.com",
+   ".stackpathcdn.com"
+  ],
+  "edgio": [
+   ".edgecastcdn.net",
+   ".edgio.net",
+   ".llnwd.net"
+  ],
+  "bunny": [
+   ".b-cdn.net"
+  ],
+  "cdn77": [
+   ".cdn77.org",
+   ".cdn77.net"
+  ],
+  "keycdn": [
+   ".kxcdn.com"
+  ],
+  "gcore": [
+   ".gcdn.co"
+  ],
+  "ddos-guard": [
+   ".ddos-guard.net"
+  ]
+ },
+ "third_party_cname": {
+  "zendesk": [
+   ".zendesk.com",
+   ".zdusercontent.com"
+  ],
+  "hubspot": [
+   ".hubspot.net",
+   ".hs-sites.com",
+   ".hubspotpagebuilder.com",
+   ".hs-sites-eu1.com"
+  ],
+  "salesforce": [
+   ".force.com",
+   ".salesforce.com",
+   ".salesforce-sites.com",
+   ".exacttarget.com"
+  ],
+  "pardot": [
+   ".pardot.com"
+  ],
+  "marketo": [
+   ".mktoweb.com",
+   ".mktossl.com",
+   ".marketo.com"
+  ],
+  "shopify": [
+   ".myshopify.com",
+   ".shopify.com"
+  ],
+  "azure app service": [
+   ".azurewebsites.net",
+   ".cloudapp.net",
+   ".cloudapp.azure.com",
+   ".azurestaticapps.net"
+  ],
+  "azure storage": [
+   ".blob.core.windows.net",
+   ".web.core.windows.net"
+  ],
+  "heroku": [
+   ".herokuapp.com",
+   ".herokudns.com",
+   ".herokussl.com"
+  ],
+  "github pages": [
+   ".github.io"
+  ],
+  "gitlab pages": [
+   ".gitlab.io"
+  ],
+  "netlify": [
+   ".netlify.app",
+   ".netlify.com",
+   ".netlifyglobalcdn.com"
+  ],
+  "vercel": [
+   ".vercel.app",
+   ".vercel-dns.com",
+   ".now.sh"
+  ],
+  "squarespace": [
+   ".squarespace.com"
+  ],
+  "wix": [
+   ".wixdns.net",
+   ".wix.com"
+  ],
+  "wordpress.com": [
+   ".wordpress.com",
+   ".wpcomstaging.com"
+  ],
+  "wp engine": [
+   ".wpengine.com",
+   ".wpenginepowered.com"
+  ],
+  "pantheon": [
+   ".pantheonsite.io",
+   ".pantheon.io"
+  ],
+  "kinsta": [
+   ".kinsta.cloud"
+  ],
+  "webflow": [
+   ".webflow.io",
+   ".webflow.com"
+  ],
+  "ghost": [
+   ".ghost.io"
+  ],
+  "statuspage": [
+   ".statuspage.io"
+  ],
+  "freshdesk": [
+   ".freshdesk.com",
+   ".freshservice.com"
+  ],
+  "help scout": [
+   ".helpscoutdocs.com"
+  ],
+  "intercom": [
+   ".intercom.help",
+   ".custom.intercom.help"
+  ],
+  "readme": [
+   ".readme.io",
+   ".readmessl.com"
+  ],
+  "gitbook": [
+   ".gitbook.io"
+  ],
+  "atlassian": [
+   ".atlassian.net",
+   ".statuspage.io"
+  ],
+  "okta": [
+   ".okta.com",
+   ".oktapreview.com"
+  ],
+  "auth0": [
+   ".auth0.com"
+  ],
+  "mailchimp": [
+   ".mcsv.net",
+   ".list-manage.com",
+   ".mailchimpsites.com"
+  ],
+  "sendgrid": [
+   ".sendgrid.net"
+  ],
+  "mailgun": [
+   ".mailgun.org"
+  ],
+  "aws s3": [
+   ".s3.amazonaws.com",
+   ".s3-website-us-east-1.amazonaws.com",
+   ".s3-website.eu-west-1.amazonaws.com",
+   ".s3-website.eu-central-1.amazonaws.com"
+  ],
+  "aws elastic beanstalk": [
+   ".elasticbeanstalk.com"
+  ],
+  "google sites": [
+   "ghs.googlehosted.com",
+   ".googlehosted.com"
+  ],
+  "unbounce": [
+   ".unbouncepages.com"
+  ],
+  "surge": [
+   ".surge.sh"
+  ],
+  "fly.io": [
+   ".fly.dev"
+  ],
+  "render": [
+   ".onrender.com"
+  ],
+  "uservoice": [
+   ".uservoice.com"
+  ],
+  "tumblr": [
+   "domains.tumblr.com"
+  ],
+  "medium": [
+   ".medium.com"
+  ],
+  "qualtrics": [
+   ".qualtrics.com"
+  ],
+  "cvent": [
+   ".cvent.com"
+  ],
+  "teamviewer": [
+   ".teamviewer.com"
+  ],
+  "smartling": [
+   ".smartling.com"
+  ],
+  "bitbucket": [
+   ".bitbucket.io"
+  ],
+  "cargo": [
+   ".cargocollective.com"
+  ],
+  "tilda": [
+   ".tilda.ws"
+  ],
+  "strikingly": [
+   ".strikinglydns.com"
+  ],
+  "launchrock": [
+   ".launchrock.com"
+  ],
+  "agilecrm": [
+   ".agilecrm.com"
+  ],
+  "campaignmonitor": [
+   ".createsend.com"
+  ],
+  "desk": [
+   ".desk.com"
+  ],
+  "feedpress": [
+   ".feedpress.me"
+  ],
+  "pingdom": [
+   ".stats.pingdom.com"
+  ],
+  "tictail": [
+   ".tictail.com"
+  ],
+  "brightcove": [
+   ".bcvp0rtal.com",
+   ".brightcovegallery.com"
+  ],
+  "acquia": [
+   ".acquia-sites.com"
+  ],
+  "discourse": [
+   ".discourse.group",
+   ".trydiscourse.com"
+  ]
+ }
+}
